@@ -15,6 +15,24 @@ cp -avf "/ctx/system_files"/. /
 # this installs a package from fedora repos
 dnf5 install -y tmux
 
+### Enpass
+# /opt is a symlink to /var/opt on atomic images; the RPM needs the target to exist
+mkdir -p /var/opt
+
+curl -fsSLo /etc/yum.repos.d/enpass-yum.repo https://yum.enpass.io/enpass-yum.repo
+dnf5 install -y enpass
+
+# Move Enpass into /usr so it's part of the image.
+# /opt/enpass is recreated as a symlink at boot by tmpfiles.d (see system_files)
+mv /var/opt/enpass /usr/lib/enpass
+
+# Don't leave the Enpass repo enabled on the final system
+sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/enpass-yum.repo
+
+### Firefox (RPM instead of Flatpak, so the Enpass extension can reach the app)
+dnf5 install -y firefox
+
+
 # Use a COPR Example:
 #
 # dnf5 -y copr enable ublue-os/staging
