@@ -5,6 +5,14 @@ set -ouex pipefail
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
 
+### Require signatures for brassite
+jq '.transports.docker["ghcr.io/thogul/brassite"] = [{
+      "type": "sigstoreSigned",
+      "keyPath": "/etc/pki/containers/brassite.pub",
+      "signedIdentity": {"type": "matchRepository"}
+    }]' /etc/containers/policy.json > /tmp/policy.json
+mv /tmp/policy.json /etc/containers/policy.json
+
 ### Install packages
 
 # Packages can be installed from any enabled yum repo on the image.
